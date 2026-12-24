@@ -86,18 +86,21 @@ if(form){
   if(want&&pick&&[...pick.options].some(o=>o.value===want))pick.value=want;
   form.addEventListener('submit',async e=>{
     e.preventDefault();
-    const box=$('.result'),msg=$('p',box),copy=$('button',box),btn=$('[type=submit]',form),data=new FormData(form);
+    const box=$('.result',form),msg=$('p',box),copy=$('button',box),btn=$('[type=submit]',form),data=new FormData(form);
     const plats=$$('[name=platforms]',form);
     if(plats.length&&!plats.some(p=>p.checked)){plats[0].setCustomValidity(L('Choose at least one platform.','कम्तीमा एउटा प्लेटफर्म छान्नुहोस्।'));plats[0].reportValidity();plats[0].setCustomValidity('');return}
     const obj={form:form.id,lang:ne?'ne':'en'};for(const[k,x]of data)obj[k]=obj[k]?obj[k]+', '+x:x;
+    $$('select',form).forEach(s=>obj[s.name]=s.value?s.selectedOptions[0].text:'');
     const show=(t,c)=>{msg.textContent=t;copy.hidden=!c;box.hidden=false;box.focus()};
     copy.onclick=async()=>{const t=Object.entries(obj).map(([k,x])=>k+': '+x).join('\n');try{await navigator.clipboard.writeText(t);copy.textContent=L('Copied','कपी भयो')}catch{msg.textContent=t}};
     const url=form.dataset.endpoint;
     if(!url)return show(L('Nothing was sent. Online sign-up is not switched on yet. You can copy your answers and keep them for when it opens.','केही पठाइएको छैन। अनलाइन दर्ता अझै सुरु भएको छैन। आफ्ना जवाफ कपी गरेर राख्न सक्नुहुन्छ।'),true);
-    btn.disabled=true;
-    try{const res=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json'},body:JSON.stringify(obj)});if(!res.ok)throw 0;form.reset();show(L('Received. Our team will contact you.','प्राप्त भयो। हाम्रो टोलीले सम्पर्क गर्नेछ।'),false)}
+    btn.disabled=true;const was=btn.textContent;btn.textContent=L('Sending…','पठाउँदै…');
+    try{const res=await fetch(url,{method:'POST',body:JSON.stringify(obj)}); // sent as plain text: Google Apps Script cannot answer a preflight
+      if(!res.ok||(await res.json()).ok!==true)throw 0;
+      form.reset();show(L('Received. Our team will contact you.','प्राप्त भयो। हाम्रो टोलीले सम्पर्क गर्नेछ।'),false)}
     catch{show(L('It did not send. Check your connection and try again. Your answers are still here.','पठाउन सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्। तपाईंका जवाफ यहीँ छन्।'),true)}
-    btn.disabled=false;
+    btn.disabled=false;btn.textContent=was;
   });
 }
 }

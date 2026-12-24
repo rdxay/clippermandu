@@ -325,3 +325,4 @@ footer nav{display:flex;flex-wrap:wrap;gap:4px 26px}footer nav a{padding:9px 0;t
 @view-transition{navigation:auto}.top{view-transition-name:top}::view-transition-old(root),::view-transition-new(root){animation-duration:.28s}
 @media(prefers-reduced-motion:reduce){@view-transition{navigation:none}.playhead{display:none}.btn:hover,.card:hover .shot,.rise li:hover{translate:none}}
 @media print{.rv{opacity:1;translate:none}}
+[hidden]{display:none!important}
