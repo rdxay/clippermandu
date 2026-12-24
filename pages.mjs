@@ -9,13 +9,14 @@ const img=(k,w,h,alt='',eager)=>`<img src="${esc(url(k,w,h))}" srcset="${esc(url
 import {sections} from './sections.mjs';
 import {protect} from './protect.mjs';
 import {legal} from './legal.mjs';
+import {guide,GUIDE} from './guide.mjs';
 export function pages(lang,cfg){
 const t=(en,ne)=>lang==='ne'?ne:en, up=lang==='ne'?'../':'', B=esc(cfg.brand);
 const btn=(href,s,c='')=>`<a class="btn ${c}" href="${href}">${s}</a>`;
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const nav=[['creators.html',t('For creators','क्रिएटरका लागि')],['clippers.html',t('For clippers','क्लिपरका लागि')],['browse.html',t('Browse creators','क्रिएटर हेर्नुहोस्')],['pricing.html',t('Pricing','शुल्क')],['protection.html',t('What your fee covers','शुल्कले के समेट्छ')]];
 const LEGAL=[['creator-terms.html','Creator terms'],['clipper-rules.html','Clipper rules'],['privacy.html','Privacy policy']];
-const more=[['views.html',t('How we check views','भ्युज जाँच')],['faq.html',t('Common questions','सामान्य प्रश्न')],['contact.html',t('Contact','सम्पर्क')]];
+const more=[[GUIDE.file,'Clipping in Nepal'],['views.html',t('How we check views','भ्युज जाँच')],['faq.html',t('Common questions','सामान्य प्रश्न')],['contact.html',t('Contact','सम्पर्क')]];
 const logo=`<a class="logo" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect y="6" width="12" height="28" rx="3" fill="currentColor"/><rect x="16" width="12" height="28" rx="3" fill="#c8202f"/></svg>${B}</a>`;
 
 function page(file,title,desc,body,cls=''){
@@ -26,6 +27,7 @@ function page(file,title,desc,body,cls=''){
   const link=abs+'/'+(file==='index.html'?'':file),hide=/^creator-(?!terms)|^404/.test(file)||(!cfg.legalReviewed&&/^(creator-terms|clipper-rules|privacy)/.test(file));
   const strip=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'),ld=[];
   if(abs&&file==='index.html')ld.push({'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/',logo:abs+'/assets/icon.svg',email:cfg.email||undefined,areaServed:'NP',contactPoint:cfg.whatsapp?{'@type':'ContactPoint',contactType:'customer support',telephone:cfg.whatsapp,email:cfg.email||undefined,availableLanguage:['en','ne']}:undefined},{'@type':'WebSite',name:cfg.brand,url:abs+'/',inLanguage:'en',publisher:{'@id':abs+'/#org'}});
+  if(abs&&file===GUIDE.file)ld.push({'@type':'Article',headline:GUIDE.title,description:GUIDE.desc,inLanguage:'en',mainEntityOfPage:link,author:{'@id':abs+'/#org'},publisher:{'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/'}});
   if(abs&&file==='faq.html')ld.push({'@type':'FAQPage',mainEntity:FAQ.map(([q,x])=>({'@type':'Question',name:strip(q),acceptedAnswer:{'@type':'Answer',text:strip(x)}}))});
   return [file,`<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -122,7 +124,7 @@ ${X.why}${X.story}${X.stars}${X.bothScreens}
 <section class="band soft"><div class="in"><div class="head"><h2>${t('What a creator page looks like','क्रिएटरको पेज यस्तो देखिन्छ')}</h2><p class="lead">${t('These four are invented examples, so you can see how rates and budgets are shown.','यी चारवटा काल्पनिक उदाहरण हुन्, दर र बजेट कसरी देखिन्छ भनेर बुझाउन।')}</p></div><ul class="cards">${C.slice(0,4).map(card).join('')}</ul><div class="row" style="margin-top:34px">${btn('browse.html',t('Browse all examples','सबै उदाहरण हेर्नुहोस्'),'line')}</div></div></section>
 ${calc}
 <section class="band"><div class="in"><div class="head"><h2>${t('A person checks every clip and its views','हरेक क्लिप र भ्युज मान्छेले जाँच्छ')}</h2></div>${counted}<div class="row" style="margin-top:34px">${btn('views.html',t('How we check views','हामी भ्युज कसरी जाँच्छौं'),'line')}</div></div></section>
-<section class="band soft"><div class="in"><div class="head"><h2>${t('Common questions','सामान्य प्रश्न')}</h2></div>${faq(FAQ.filter(f=>f[2]))}<p style="margin-top:22px"><a href="faq.html"><b>${t('All questions','सबै प्रश्न')}</b></a></p></div></section>${end}`,'home'));
+<section class="band soft"><div class="in"><div class="head"><h2>${t('Common questions','सामान्य प्रश्न')}</h2></div>${faq(FAQ.filter(f=>f[2]))}<p style="margin-top:22px"><a href="faq.html"><b>${t('All questions','सबै प्रश्न')}</b></a></p><p style="margin-top:10px">New to this? <a href="clipping-in-nepal.html"><b>Read our guide to clipping in Nepal</b></a>, for clippers and creators.</p></div></section>${end}`,'home'));
 
 const cmpH=[t('With clippers','क्लिपरसँग'),t('Own editing team','आफ्नै सम्पादन टोली'),t('Facebook ads','Facebook विज्ञापन')];
 const cmp=[[t('Editing','सम्पादन'),t('Included','समावेश'),t('2 editors: about NPR 90,000 a month','२ सम्पादक: महिनाको करिब NPR 90,000'),t('You supply the video','भिडियो तपाईंले दिने')],[t('Marketing and posting','मार्केटिङ र पोस्टिङ'),t('Included','समावेश'),t('1 marketer: about NPR 40,000 a month','१ मार्केटर: महिनाको करिब NPR 40,000'),t('Someone must run the ads','विज्ञापन चलाउने मान्छे चाहिन्छ')],[t('Payment for views','भ्युजको भुक्तानी'),'NPR 70,000',t('None','छैन'),t('About NPR 80,000 to 5,00,000','करिब NPR 80,000 देखि 5,00,000')],[t('Our fee','हाम्रो शुल्क'),'NPR 18,500',t('None','छैन'),t('None','छैन')],[t('Total','जम्मा'),'NPR 88,500',t('About NPR 1,30,000','करिब NPR 1,30,000'),t('NPR 80,000 to 5,00,000, plus the video','NPR 80,000 देखि 5,00,000, भिडियोबाहेक')],[t('Posted from','कहाँबाट पोस्ट'),t('Many clippers’ accounts','धेरै क्लिपरका खाता'),t('Your own page','आफ्नै पेज'),t('Your ad account','आफ्नो विज्ञापन खाता')],[t('If views are low','भ्युज कम आए'),t('You pay only for checked views','जाँचिएका भ्युजको मात्र तिर्ने'),t('You still pay salaries','तलब तिर्नैपर्छ'),t('You pay for what was shown','देखाइएको जतिको तिर्ने')]];
@@ -183,6 +185,7 @@ out.push(page('join-clipper.html',t('Clipper sign-up','क्लिपर दर
 const ways=[['email',t('Email','इमेल'),v=>`mailto:${v}`],['whatsapp','WhatsApp',v=>`https://wa.me/${v.replace(/\D/g,'')}`]].filter(([k])=>cfg[k]);
 out.push(page('contact.html',t('Contact us on WhatsApp or email','सम्पर्क'),t('Contact Clippermandu about video clipping in Nepal, by WhatsApp, email or the message form.','हाम्रो टोलीलाई प्रश्न सोध्नुहोस्।'),`${intro(t('Talk to our team','हाम्रो टोलीसँग कुरा गर्नुहोस्'),t('Ask about rates, clips, views or payment.','दर, क्लिप, भ्युज वा भुक्तानीबारे सोध्नुहोस्।'))}<section class="band"><div class="in stack">${ways.length?`<ul class="ways">${ways.map(([k,l,f])=>`<li><b>${l}</b><a href="${esc(f(cfg[k]))}">${esc(cfg[k])}</a></li>`).join('')}</ul>`:`<p class="result" style="display:block">${t('Our WhatsApp and email will be listed here before launch.','हाम्रो WhatsApp र इमेल सुरु हुनुअघि यहाँ राखिनेछ।')}</p>`}
 ${formTag('contact',contactF+`<label class="full" for="message">${t('Your message','तपाईंको सन्देश')}<textarea id="message" name="message" required maxlength="2000"></textarea></label><p class="hint full">We use these details only to reply to you. See our <a href="privacy.html">privacy policy</a>.</p>`,t('Send message','सन्देश पठाउनुहोस्'))}</div></section>`));
+out.push(page(GUIDE.file,GUIDE.title,GUIDE.desc,guide({btn,intro,img,B})));
 for(const x of legal({B,intro,cfg,esc}))out.push(page(...x));
 out.push(page('404.html','Page not found','This page does not exist.',intro('This page got cut','The link is wrong or the page has moved.',btn('index.html','Go to the home page')+btn('contact.html','Contact us','line'))));
 return out}
