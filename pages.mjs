@@ -10,13 +10,14 @@ import {sections} from './sections.mjs';
 import {protect} from './protect.mjs';
 import {legal} from './legal.mjs';
 import {guide,GUIDE} from './guide.mjs';
+import {blog,POSTS,BLOG} from './blog.mjs';
 export function pages(lang,cfg){
 const t=(en,ne)=>lang==='ne'?ne:en, up=lang==='ne'?'../':'', B=esc(cfg.brand);
 const btn=(href,s,c='')=>`<a class="btn ${c}" href="${href}">${s}</a>`;
 const li=a=>a.map(x=>`<li>${x}</li>`).join('');
 const nav=[['creators.html',t('For creators','क्रिएटरका लागि')],['clippers.html',t('For clippers','क्लिपरका लागि')],['browse.html',t('Browse creators','क्रिएटर हेर्नुहोस्')],['pricing.html',t('Pricing','शुल्क')],['protection.html',t('What your fee covers','शुल्कले के समेट्छ')]];
 const LEGAL=[['creator-terms.html','Creator terms'],['clipper-rules.html','Clipper rules'],['privacy.html','Privacy policy']];
-const more=[[GUIDE.file,'Clipping in Nepal'],['views.html',t('How we check views','भ्युज जाँच')],['faq.html',t('Common questions','सामान्य प्रश्न')],['contact.html',t('Contact','सम्पर्क')]];
+const more=[[BLOG.file,'Blog'],[GUIDE.file,'Clipping in Nepal'],['views.html',t('How we check views','भ्युज जाँच')],['faq.html',t('Common questions','सामान्य प्रश्न')],['contact.html',t('Contact','सम्पर्क')]];
 const logo=`<a class="logo" href="index.html"><svg viewBox="0 0 28 34" aria-hidden="true"><rect y="6" width="12" height="28" rx="3" fill="currentColor"/><rect x="16" width="12" height="28" rx="3" fill="#c8202f"/></svg>${B}</a>`;
 
 function page(file,title,desc,body,cls=''){
@@ -25,16 +26,17 @@ function page(file,title,desc,body,cls=''){
   const sw=lang==='ne'?`<a href="${other}" lang="en" hreflang="en">EN</a><b aria-current="true">नेपाली</b>`:`<b aria-current="true">EN</b><a href="${other}" lang="ne" hreflang="ne">नेपाली</a>`;
   const abs=cfg.siteUrl?cfg.siteUrl.replace(/\/$/,''):'';
   const link=abs+'/'+(file==='index.html'?'':file),hide=/^creator-(?!terms)|^404/.test(file)||(!cfg.legalReviewed&&/^(creator-terms|clipper-rules|privacy)/.test(file));
-  const strip=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'),ld=[];
-  if(abs&&file==='index.html')ld.push({'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/',logo:abs+'/assets/icon.svg',email:cfg.email||undefined,areaServed:'NP',contactPoint:cfg.whatsapp?{'@type':'ContactPoint',contactType:'customer support',telephone:cfg.whatsapp,email:cfg.email||undefined,availableLanguage:['en','ne']}:undefined},{'@type':'WebSite',name:cfg.brand,url:abs+'/',inLanguage:'en',publisher:{'@id':abs+'/#org'}});
-  if(abs&&file===GUIDE.file)ld.push({'@type':'Article',headline:GUIDE.title,description:GUIDE.desc,inLanguage:'en',mainEntityOfPage:link,author:{'@id':abs+'/#org'},publisher:{'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/'}});
+  const strip=s=>s.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&'),ld=[],post=POSTS.find(p=>p.file===file),pic=post?post.pic:file===GUIDE.file?'lights':'jatra';
+  if(abs&&file==='index.html')ld.push({'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/',logo:abs+'/assets/logo-512.png',description:strip(desc),email:cfg.email||undefined,areaServed:'NP',contactPoint:cfg.whatsapp?{'@type':'ContactPoint',contactType:'customer support',telephone:cfg.whatsapp,email:cfg.email||undefined,availableLanguage:['en','ne']}:undefined},{'@type':'WebSite',name:cfg.brand,url:abs+'/',inLanguage:'en',publisher:{'@id':abs+'/#org'}});
+  if(abs&&(post||file===GUIDE.file))ld.push({'@type':post?'BlogPosting':'Article',headline:title,description:desc,image:[url(pic,1200,675)],datePublished:(post?post.date:'2026-12-24')+'T00:00:00+05:45',inLanguage:'en',mainEntityOfPage:link,author:{'@type':'Organization',name:cfg.brand,url:abs+'/'},publisher:{'@type':'Organization','@id':abs+'/#org',name:cfg.brand,url:abs+'/',logo:abs+'/assets/logo-512.png'}});
+  if(abs&&post)ld.push({'@type':'BreadcrumbList',itemListElement:[['Home',abs+'/'],['Blog',abs+'/'+BLOG.file],[post.h1,link]].map(([name,item],i)=>({'@type':'ListItem',position:i+1,name,item}))});
   if(abs&&file==='faq.html')ld.push({'@type':'FAQPage',mainEntity:FAQ.map(([q,x])=>({'@type':'Question',name:strip(q),acceptedAnswer:{'@type':'Answer',text:strip(x)}}))});
   return [file,`<!DOCTYPE html>
 <html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${file==='index.html'?`${B}: ${title}`:`${title} | ${B}`}</title><meta name="description" content="${esc(desc)}">
-${abs&&!hide?`<link rel="canonical" href="${link}"><meta property="og:url" content="${link}">`:''}${hide?'<meta name="robots" content="noindex">':''}<meta property="og:type" content="website"><meta property="og:site_name" content="${B}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Masked dancers perform for a crowd in Nepal"><meta name="twitter:card" content="summary_large_image">${ld.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':ld}).replace(/</g,'\\u003c')}</script>`:''}<meta name="theme-color" content="#ffbf1f"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(url('jatra',1200,630))}">
+${abs&&!hide?`<link rel="canonical" href="${link}"><meta property="og:url" content="${link}">`:''}${hide?'<meta name="robots" content="noindex">':'<meta name="robots" content="max-image-preview:large">'}<meta property="og:type" content="${post?'article':'website'}"><meta property="og:site_name" content="${B}"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="${pic==='jatra'?'Masked dancers perform for a crowd in Nepal':esc(title)}"><meta name="twitter:card" content="summary_large_image">${ld.length?`<script type="application/ld+json">${JSON.stringify({'@context':'https://schema.org','@graph':ld}).replace(/</g,'\\u003c')}</script>`:''}<meta name="theme-color" content="#ffbf1f"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${esc(url(pic,1200,630))}">
 ${abs&&cfg.languages.length>1?`<link rel="alternate" hreflang="en" href="${abs}/${file}"><link rel="alternate" hreflang="ne" href="${abs}/ne/${file}">`:''}
-${file==='index.html'?`<link rel="preload" as="image" fetchpriority="high" media="(min-width:761px)" href="${url('jatra',1800,1200)}"><link rel="preload" as="image" fetchpriority="high" media="(max-width:760px)" href="${url('jatra',1100,733)}">`:''}<link rel="icon" href="${up}assets/icon.svg" type="image/svg+xml">
+${file==='index.html'?`<link rel="preload" as="image" fetchpriority="high" media="(min-width:761px)" href="${url('jatra',1800,1200)}"><link rel="preload" as="image" fetchpriority="high" media="(max-width:760px)" href="${url('jatra',1100,733)}">`:''}<link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/icon-192.png" type="image/png" sizes="192x192"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">${abs?`<link rel="alternate" type="application/rss+xml" title="${B} blog" href="${abs}/feed.xml">`:''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Devanagari:wdth,wght@75..100,400..800&display=swap">
 <link rel="stylesheet" href="${up}assets/site.css"></head>
@@ -111,6 +113,7 @@ const X=sections({t,li,img,inr,src,btn,B});
 const stat=(n,l)=>`<div><dd>${n}</dd><dt>${l}</dt></div>`;
 const stats=`<dl class="stats">${cfg.clipperCount?stat(esc(cfg.clipperCount),t('clippers','क्लिपर')):stat('100%',t('of approved earnings kept by clippers, before tax','स्वीकृत कमाइ क्लिपरकै, कर अघि'))}${cfg.creatorCount?stat(esc(cfg.creatorCount),t('creators','क्रिएटर')):stat('NPR 0',t('our fee in a creator’s first month','क्रिएटरको पहिलो महिना हाम्रो शुल्क'))}</dl>`;
 const F=protect({t,li,btn,intro,N:n=>'NPR '+inr(n)});
+const J=blog({btn,intro,img,B});
 /* ---------- pages ---------- */
 const out=[];
 out.push(page('index.html',t('video clipping in Nepal for creators and clippers','लामा भिडियोबाट छोटा क्लिप'),t('Nepali clippers turn your long videos into TikToks, Reels and Shorts. Creators pay only for checked views. Clippers keep 100% of approved earnings.','स्वतन्त्र नेपाली क्लिपरले तपाईंका भिडियोलाई छोटा क्लिप बनाउँछन्। दर तपाईं तोक्नुहुन्छ र जाँचिएका भ्युजको मात्र तिर्नुहुन्छ।'),`
@@ -124,6 +127,7 @@ ${X.why}${X.story}${X.stars}${X.bothScreens}
 <section class="band soft"><div class="in"><div class="head"><h2>${t('What a creator page looks like','क्रिएटरको पेज यस्तो देखिन्छ')}</h2><p class="lead">${t('These four are invented examples, so you can see how rates and budgets are shown.','यी चारवटा काल्पनिक उदाहरण हुन्, दर र बजेट कसरी देखिन्छ भनेर बुझाउन।')}</p></div><ul class="cards">${C.slice(0,4).map(card).join('')}</ul><div class="row" style="margin-top:34px">${btn('browse.html',t('Browse all examples','सबै उदाहरण हेर्नुहोस्'),'line')}</div></div></section>
 ${calc}
 <section class="band"><div class="in"><div class="head"><h2>${t('A person checks every clip and its views','हरेक क्लिप र भ्युज मान्छेले जाँच्छ')}</h2></div>${counted}<div class="row" style="margin-top:34px">${btn('views.html',t('How we check views','हामी भ्युज कसरी जाँच्छौं'),'line')}</div></div></section>
+<section class="band"><div class="in"><div class="head"><h2>Learn about clipping</h2></div>${J.list('',3)}<p style="margin-top:32px"><a href="blog.html"><b>All articles</b></a></p></div></section>
 <section class="band soft"><div class="in"><div class="head"><h2>${t('Common questions','सामान्य प्रश्न')}</h2></div>${faq(FAQ.filter(f=>f[2]))}<p style="margin-top:22px"><a href="faq.html"><b>${t('All questions','सबै प्रश्न')}</b></a></p><p style="margin-top:10px">New to this? <a href="clipping-in-nepal.html"><b>Read our guide to clipping in Nepal</b></a>, for clippers and creators.</p></div></section>${end}`,'home'));
 
 const cmpH=[t('With clippers','क्लिपरसँग'),t('Own editing team','आफ्नै सम्पादन टोली'),t('Facebook ads','Facebook विज्ञापन')];
@@ -185,6 +189,8 @@ out.push(page('join-clipper.html',t('Clipper sign-up','क्लिपर दर
 const ways=[['email',t('Email','इमेल'),v=>`mailto:${v}`],['whatsapp','WhatsApp',v=>`https://wa.me/${v.replace(/\D/g,'')}`]].filter(([k])=>cfg[k]);
 out.push(page('contact.html',t('Contact us on WhatsApp or email','सम्पर्क'),t('Contact Clippermandu about video clipping in Nepal, by WhatsApp, email or the message form.','हाम्रो टोलीलाई प्रश्न सोध्नुहोस्।'),`${intro(t('Talk to our team','हाम्रो टोलीसँग कुरा गर्नुहोस्'),t('Ask about rates, clips, views or payment.','दर, क्लिप, भ्युज वा भुक्तानीबारे सोध्नुहोस्।'))}<section class="band"><div class="in stack">${ways.length?`<ul class="ways">${ways.map(([k,l,f])=>`<li><b>${l}</b><a href="${esc(f(cfg[k]))}">${esc(cfg[k])}</a></li>`).join('')}</ul>`:`<p class="result" style="display:block">${t('Our WhatsApp and email will be listed here before launch.','हाम्रो WhatsApp र इमेल सुरु हुनुअघि यहाँ राखिनेछ।')}</p>`}
 ${formTag('contact',contactF+`<label class="full" for="message">${t('Your message','तपाईंको सन्देश')}<textarea id="message" name="message" required maxlength="2000"></textarea></label><p class="hint full">We use these details only to reply to you. See our <a href="privacy.html">privacy policy</a>.</p>`,t('Send message','सन्देश पठाउनुहोस्'))}</div></section>`));
+out.push(page(BLOG.file,BLOG.title,BLOG.desc,J.index));
+for(const p of POSTS)out.push(page(p.file,p.title,p.desc,J.post(p)));
 out.push(page(GUIDE.file,GUIDE.title,GUIDE.desc,guide({btn,intro,img,B})));
 for(const x of legal({B,intro,cfg,esc}))out.push(page(...x));
 out.push(page('404.html','Page not found','This page does not exist.',intro('This page got cut','The link is wrong or the page has moved.',btn('index.html','Go to the home page')+btn('contact.html','Contact us','line'))));
