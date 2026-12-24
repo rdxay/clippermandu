@@ -98,7 +98,7 @@ if(form){
     btn.disabled=true;const was=btn.textContent;btn.textContent=L('Sending…','पठाउँदै…');
     try{const res=await fetch(url,{method:'POST',body:JSON.stringify(obj)}); // sent as plain text: Google Apps Script cannot answer a preflight
       if(!res.ok||(await res.json()).ok!==true)throw 0;
-      form.reset();show(L('Received. Our team will contact you.','प्राप्त भयो। हाम्रो टोलीले सम्पर्क गर्नेछ।'),false)}
+      form.reset();show(L(form.id==='contact'?'Message sent. We will reply on WhatsApp or by email.':'Received. Our team will contact you on WhatsApp or by email.','प्राप्त भयो। हाम्रो टोलीले सम्पर्क गर्नेछ।'),false)}
     catch{show(L('It did not send. Check your connection and try again. Your answers are still here.','पठाउन सकिएन। इन्टरनेट जाँचेर फेरि प्रयास गर्नुहोस्। तपाईंका जवाफ यहीँ छन्।'),true)}
     btn.disabled=false;btn.textContent=was;
   });
