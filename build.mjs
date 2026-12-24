@@ -12,7 +12,7 @@ fs.cpSync(path.join(root,'assets'),path.join(dist,'assets'),{recursive:true});
 let n=0;
 for(const lang of cfg.languages)for(const [file,html] of pages(lang,cfg)){fs.writeFileSync(path.join(dist,lang==='ne'?'ne':'',file),html);n++}
 if(cfg.siteUrl){
-  const base=cfg.siteUrl.replace(/\/$/,''),urls=fs.readdirSync(dist).filter(f=>f.endsWith('.html')&&f!=='404.html'&&!/^creator-(?!terms)/.test(f));
+  const base=cfg.siteUrl.replace(/\/$/,''),urls=fs.readdirSync(dist).filter(f=>f.endsWith('.html')&&f!=='404.html'&&!fs.readFileSync(path.join(dist,f),'utf8').includes('content="noindex"'));
   fs.writeFileSync(path.join(dist,'sitemap.xml'),'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(f=>'<url><loc>'+base+'/'+(f==='index.html'?'':f)+'</loc></url>').join('')+'</urlset>');
   fs.writeFileSync(path.join(dist,'robots.txt'),'User-agent: *\nAllow: /\nSitemap: '+base+'/sitemap.xml\n');
 }
